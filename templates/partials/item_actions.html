@@ -2,4 +2,4 @@
 <button class="btn light small" name="action" value="{{ kind }}_up" aria-label="Move {{ item.title }} up">Up</button>
 <button class="btn light small" name="action" value="{{ kind }}_down" aria-label="Move {{ item.title }} down">Down</button></form>
 <form method="post" data-ajax data-confirm="Remove this {{ label }}?">{% csrf_token %}<input type="hidden" name="id" value="{{ item.pk }}"><button class="btn danger small" name="action" value="{{ kind }}_delete">Remove</button></form>
-{% else %}<span class="tag">From SabakShelf</span>{% endif %}</div>
+{% else %}<span class="tag">From ReadfordEdu</span>{% endif %}</div>

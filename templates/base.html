@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}{{ title|default:"SabakShelf" }}{% endblock %} | SabakShelf</title>
+<title>{% block title %}{{ title|default:"ReadfordEdu" }}{% endblock %} | ReadfordEdu</title>
 <link rel="stylesheet" href="{% static 'css/style.css' %}">
 <link rel="stylesheet" href="{% static 'css/app.css' %}">
 <link rel="stylesheet" href="{% static 'css/saas.css' %}">
@@ -12,7 +12,7 @@
 <div class="shell">
   <a class="skip" href="#main">Skip to content</a>
   <aside class="sidebar" id="sidebar">
-    <a class="logo" href="/"><span class="logo-mark">{% icon "logo" %}</span>Sabak<span>Shelf</span></a>
+    <a class="logo" href="/"><span class="logo-mark">{% icon "logo" %}</span>ReadfordEdu</a>
     {% if user.school.logo %}<img class="school-logo" src="{% url 'logo' user.school.pk %}" alt="{{ user.school.name }}">{% endif %}
     <nav class="side-nav" aria-label="Main navigation">
       {% for l in nav_links %}<a class="side-link{% if l.active %} active{% endif %}" href="{{ l.url }}"{% if l.active %} aria-current="page"{% endif %}>{% icon l.icon %}{{ l.label }}</a>{% endfor %}

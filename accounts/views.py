@@ -6,7 +6,6 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
-
 from .auth import TooManyTries, home_url, login_user
 
 
@@ -22,7 +21,7 @@ def login_view(request):
             ctx["error"] = "Too many tries. Please wait 15 minutes and try again."
         else:
             if user and user.school and user.school.is_closed:
-                ctx["error"] = "This school's account is paused. Please contact SabakShelf."
+                ctx["error"] = "This school's account is paused. Please contact ReadfordEdu."
             elif user:
                 login(request, user)
                 safe = url_has_allowed_host_and_scheme(ctx["next"], {request.get_host()}, request.is_secure())

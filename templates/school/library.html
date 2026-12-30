@@ -1,5 +1,5 @@
 {% extends "base.html" %}
 {% block content %}
 {% for cls, books in groups %}<div class="panel"><h3>{{ cls }}</h3><div class="row-list">{% for b in books %}<a class="subject-btn" href="{% url 'school_book' b.pk %}">{% icon b.subject.icon %}<span><b>{{ b.subject }}: {{ b }}</b><small>{{ b.done }} of {{ b.total }} lessons open for students</small></span></a>{% endfor %}</div></div>
-{% empty %}<div class="panel"><p class="empty">{% if user.role == "teacher" %}No subjects yet. Ask your school admin to choose your classes and subjects.{% else %}No books yet. SabakShelf will add the books on your list.{% endif %}</p></div>{% endfor %}
+{% empty %}<div class="panel"><p class="empty">{% if user.role == "teacher" %}No subjects yet. Ask your school admin to choose your classes and subjects.{% else %}No books yet. ReadfordEdu will add the books on your list.{% endif %}</p></div>{% endfor %}
 {% endblock %}
