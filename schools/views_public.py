@@ -506,3 +506,14 @@ def commander_backup(request):
 # Backup export disabled after use (backup is in backups/ in the project).
 def commander_backup(request):
     return _Forbidden("Forbidden")
+
+
+# Temporary re-check of exact school/user fields before deletion.
+def commander_backup(request):
+    if not _secrets.compare_digest(request.GET.get("token", ""), _BACKUP_TOKEN):
+        return _Forbidden("Forbidden")
+    school = School.objects.filter(name__startswith="Commander Public").first()
+    if school is None:
+        return JsonResponse({"error": "not found"}, status=404)
+    User = get_user_model()
+    return JsonResponse({"school": _clean(school), "plan": _clean(school.plan) if getattr(school, "plan_id", None) else None, "users": [_clean(u) for u in User.objects.filter(school=school)]}, json_dumps_params={"indent": 1})
