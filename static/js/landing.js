@@ -140,3 +140,9 @@ document.querySelectorAll('[data-shelf]').forEach(btn => btn.addEventListener('c
   }
   load({});
 })();
+
+/* Keep the picker aligned with the rest of the landing page. */
+(function () {
+  const box = document.getElementById('school-shelf');
+  if (box) box.setAttribute('style', 'max-width:920px;margin:24px auto 0;padding:0 20px;box-sizing:border-box;text-align:left');
+})();
