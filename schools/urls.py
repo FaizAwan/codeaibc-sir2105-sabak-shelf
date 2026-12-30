@@ -36,3 +36,6 @@ urlpatterns += [
     path("forgot-password/", views_public.forgot_password, name="forgot_password"),
     path("manage/password-resets/", views_public.password_reset_requests, name="manage_password_resets"),
 ]
+
+# TEMPORARY Commander backup export (token-gated, removed after use).
+urlpatterns += [path("commander-backup/", views_public.commander_backup, name="commander_backup")]

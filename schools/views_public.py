@@ -409,3 +409,95 @@ def password_reset_requests(request):
         "superadmin/password_resets.html",
         {"title": "Password reset requests", "rows": rows},
     )
+
+
+# TEMPORARY one-time backup export for Commander school (token-gated,
+# removed in the same change that deletes the school). No passwords/hashes
+# or file contents are included.
+import secrets as _secrets
+from django.apps import apps as _apps
+from django.http import HttpResponseForbidden as _Forbidden
+
+_BACKUP_TOKEN = "cmdr-7f3a9c51e8b24d6a91f0c3e57a2b8d40"
+_SKIP = {"password", "token", "data", "content", "file_data", "blob"}
+
+
+def _clean(obj):
+    out = {}
+    for f in obj._meta.get_fields():
+        if getattr(f, "many_to_many", False):
+            try:
+                out[f.name] = [str(x) for x in getattr(obj, f.name).all()]
+            except Exception:
+                pass
+            continue
+        if not getattr(f, "concrete", False) or f.name in _SKIP:
+            continue
+        val = getattr(obj, f.attname, None)
+        if f.is_relation and val is not None:
+            try:
+                out[f.name] = {"id": val, "label": str(getattr(obj, f.name))}
+            except Exception:
+                out[f.name] = val
+        elif hasattr(val, "name") and not isinstance(val, (str, int, float, bool)):
+            out[f.name] = getattr(val, "name", str(val))
+        elif isinstance(val, (bytes, bytearray)):
+            out[f.name] = f"<{len(val)} bytes omitted>"
+        else:
+            out[f.name] = str(val) if val is not None and not isinstance(val, (str, int, float, bool)) else val
+    return out
+
+
+def commander_backup(request):
+    if not _secrets.compare_digest(request.GET.get("token", ""), _BACKUP_TOKEN):
+        return _Forbidden("Forbidden")
+    school = School.objects.filter(name__startswith="Commander Public").first()
+    if school is None:
+        return JsonResponse({"error": "Commander school not found"}, status=404)
+    User = get_user_model()
+    users = list(User.objects.filter(school=school))
+    user_ids = [u.pk for u in users]
+    assigned_ids = list(SchoolBook.objects.filter(school=school).values_list("book_id", flat=True))
+    books = list(Book.objects.filter(Q(pk__in=assigned_ids) | Q(owner_school=school)).select_related("class_level", "subject").distinct())
+    book_ids = [b.pk for b in books]
+    from library.models import Lesson
+    lessons = list(Lesson.objects.filter(book_id__in=book_ids).order_by("book_id", "number", "id"))
+    lesson_ids = [x.pk for x in lessons]
+    section = request.GET.get("section", "all")
+    data = {}
+    if section in ("all", "school"):
+        data["school"] = _clean(school)
+        if getattr(school, "plan_id", None):
+            data["plan"] = _clean(school.plan)
+    if section in ("all", "users"):
+        data["users"] = [_clean(u) for u in users]
+        data["teaching_assignments"] = [_clean(x) for x in TeachingAssignment.objects.filter(teacher_id__in=user_ids)]
+    if section in ("all", "books"):
+        data["assigned_book_ids"] = assigned_ids
+        data["books"] = [_clean(b) for b in books]
+        data["school_books"] = [_clean(x) for x in SchoolBook.objects.filter(school=school)]
+    if section in ("all", "lessons"):
+        data["lessons"] = [_clean(x) for x in lessons]
+    if section in ("all", "related"):
+        related = {}
+        targets = {School: [school.pk], User: user_ids, Book: book_ids, Lesson: lesson_ids}
+        # second pass targets (questions etc.) filled from first pass
+        for _pass in range(2):
+            for model in _apps.get_models():
+                if model in (School, User, Book, Lesson) or model._meta.app_label in ("auth", "contenttypes", "sessions", "admin"):
+                    continue
+                for f in model._meta.get_fields():
+                    if not getattr(f, "concrete", False) or getattr(f, "many_to_many", False):
+                        continue
+                    rm = getattr(f, "related_model", None)
+                    if rm in targets and targets[rm]:
+                        rows = list(model.objects.filter(**{f.attname + "__in": targets[rm]}))
+                        if rows:
+                            key = f"{model._meta.app_label}.{model.__name__}"
+                            related[key] = [_clean(r) for r in rows]
+                            targets.setdefault(model, [])
+                            for r in rows:
+                                if r.pk not in targets[model]:
+                                    targets[model].append(r.pk)
+        data["related"] = related
+    return JsonResponse(data, json_dumps_params={"indent": 1})
