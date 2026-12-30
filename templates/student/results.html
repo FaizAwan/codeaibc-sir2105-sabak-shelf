@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel"><h3>Quizzes you have taken</h3>{% if attempts %}{% include "partials/attempts.html" with link=True %}{% else %}<p class="empty">No quizzes taken yet. Open a lesson and try one.</p>{% endif %}</div>
+{% endblock %}

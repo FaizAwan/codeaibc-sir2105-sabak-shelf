@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel" style="max-width:680px"><h3>{{ attempt.lesson.title }}</h3><div class="result-score">{{ attempt.score }}/{{ attempt.total }}</div>
+<p class="muted" style="margin:8px 0 18px">{% if attempt.percent >= 80 %}Shabash! Excellent work.{% elif attempt.passed %}Good try. Watch the lesson again to get them all.{% else %}Watch the lesson once more, then try again.{% endif %}</p>
+<div class="row-list" style="margin-bottom:18px">{% for a in attempt.answers %}<div class="chapter"><span class="num">{{ forloop.counter }}</span><div><b>{{ a.question }}</b><small>You chose: {{ a.answer }}</small></div><div class="actions"><span class="pill{% if not a.ok %} late{% endif %}">{% if a.ok %}Right{% else %}Wrong{% endif %}</span></div></div>{% endfor %}</div>
+{% if open %}<div class="bar" style="margin:0"><a class="btn" href="{% url 'learn_lesson' attempt.lesson_id %}">Back to the lesson</a>{% if attempt.quiz_id %}<a class="btn light" href="{% url 'learn_quiz' attempt.quiz_id %}">Try again</a>{% endif %}</div>{% else %}<a class="btn" href="{% url 'learn_results' %}">My results</a>{% endif %}</div>
+{% endblock %}

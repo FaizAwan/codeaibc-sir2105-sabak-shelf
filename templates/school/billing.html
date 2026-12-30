@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+{% if state == "expired" %}<p class="flash error">Your plan has ended, so teachers and students cannot log in. Nothing is deleted. Send your receipt below to open the school again.</p>{% endif %}
+<div class="kpis"><div class="kpi"><b>{{ school.plan }}</b><span>your plan</span></div><div class="kpi"><b style="font-size:22px;line-height:1.75">{{ school.paid_until|date:"j M Y" }}</b><span>paid until</span></div></div>
+<div class="panel"><h3>How to pay</h3><p class="muted">{{ info|default:"Please contact SabakShelf for the account details."|linebreaksbr }}</p></div>
+<div class="panel"><h3>Send a receipt</h3><form method="post" enctype="multipart/form-data">{% csrf_token %}{% form_token %}{% include "partials/fields.html" %}<button class="btn">Send receipt</button></form></div>
+{% if payments %}<div class="panel"><h3>Your payments</h3><div class="table-scroll"><table><thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Receipt</th><th>Status</th></tr></thead><tbody>{% for p in payments %}<tr><td>{{ p.created_at|date:"j M Y" }}</td><td>{{ p.plan }}, {{ p.months }} month{{ p.months|pluralize }}</td><td>Rs {{ p.amount }}</td><td><a href="{% url 'receipt' p.pk %}" target="_blank"><u>View</u></a></td><td><span class="pill{% if p.status == 'pending' %} warn{% elif p.status == 'rejected' %} late{% endif %}">{{ p.get_status_display }}</span>{% if p.reason %}<br><small class="muted">{{ p.reason }}</small>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% endblock %}

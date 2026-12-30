@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back-link" href="{% url 'learn_lesson' quiz.lesson_id %}">{% icon "back" %}Back to the lesson</a>
+<div class="panel" style="max-width:680px">{% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+{% for q in questions %}<fieldset class="quiz-q bare"><legend>{{ forloop.counter }}. {{ q.text }}</legend>{% for o in q.options.all %}<label class="quiz-opt"><input type="radio" name="q{{ q.pk }}" value="{{ o.pk }}"{% if q.chosen == o.pk %} checked{% endif %}> {{ o.text }}</label>{% endfor %}</fieldset>{% endfor %}
+<button class="btn">Submit quiz</button></form></div>
+{% endblock %}

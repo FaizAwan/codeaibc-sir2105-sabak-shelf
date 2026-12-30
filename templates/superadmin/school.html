@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back-link" href="{% url 'manage_schools' %}">{% icon "back" %}All schools</a>
+<div class="bar"><span class="muted">Code <strong>{{ school.code }}</strong>. {{ school.plan }} plan, paid until {{ school.paid_until|date:"j M Y" }}. {{ n_students }} student{{ n_students|pluralize }}, {{ n_teachers }} teacher{{ n_teachers|pluralize }}.{% if school.whatsapp %} WhatsApp {{ school.whatsapp }}.{% endif %}</span><span class="pill{% if school.status == 'suspended' %} late{% elif school.status == 'trial' %} warn{% endif %}">{{ school.get_status_display }}</span>
+<span class="push"></span><a class="btn light small" href="{% url 'manage_school_edit' school.pk %}">Edit</a>
+<form method="post"{% if school.status != "suspended" %} data-confirm="Suspend this school? Nobody there will be able to log in."{% endif %}>{% csrf_token %}<button class="btn light small" name="action" value="{% if school.status == 'suspended' %}resume{% else %}suspend{% endif %}">{% if school.status == "suspended" %}Make active{% else %}Suspend{% endif %}</button></form>
+<form method="post"{% if not school.archived_at %} data-confirm="Archive this school? Its data is kept and you can restore it."{% endif %}>{% csrf_token %}<button class="btn danger small" name="action" value="{% if school.archived_at %}restore{% else %}archive{% endif %}">{% if school.archived_at %}Restore{% else %}Archive{% endif %}</button></form></div>
+<div class="panel"><h3>Books this school uses</h3>{% if groups %}<form method="post">{% csrf_token %}
+{% for cls, books in groups %}<fieldset class="pick"><legend>{{ cls }} <button class="btn light small" type="button" data-all>Select all</button></legend>
+{% for b, on in books %}<label class="check"><input type="checkbox" name="books" value="{{ b.pk }}"{% if on %} checked{% endif %}> {{ b.subject }}: {{ b }}</label>{% endfor %}</fieldset>{% endfor %}
+<button class="btn" name="action" value="books">Save books</button><p class="note">To add a licensed PDF for this school only, open the book's lesson and choose this school under "Who can see it".</p></form>
+{% else %}<p class="empty">No books in the library yet. <a href="{% url 'manage_book_new' %}"><u>Add a book</u></a> first.</p>{% endif %}</div>
+<div class="panel"><h3>School admins</h3>{% for a in admins %}<form method="post" class="bar">{% csrf_token %}<input type="hidden" name="id" value="{{ a.pk }}"><strong>{{ a.username }}</strong><input name="password" required aria-label="New password for {{ a.username }}" placeholder="New password" autocomplete="off" style="width:220px;margin:0"><button class="btn light small" name="action" value="admin_password">Set password</button></form>{% endfor %}</div>
+{% endblock %}

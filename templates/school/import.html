@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back-link" href="{% url 'school_students' %}">{% icon "back" %}Students</a>
+{% if errors %}<div class="form-error" role="alert"><p>Nothing was imported. Please fix this and upload again:</p><ul style="margin:8px 0 0 18px">{% for n, m in errors|slice:":30" %}<li>{% if n %}Line {{ n }}: {% endif %}{{ m }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="panel"><p>Use Excel or Google Sheets with these columns, then save as <strong>CSV UTF-8</strong>. The username may be empty.</p>
+<div class="table-scroll" style="margin:14px 0"><table><thead><tr><th>name</th><th>class</th><th>username</th></tr></thead><tbody><tr><td>Ayesha Khan</td><td>5</td><td></td></tr><tr><td>Bilal Ahmed</td><td>5</td><td>bilal</td></tr></tbody></table></div>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{% form_token %}{% include "partials/fields.html" %}<button class="btn">Import students</button></form></div>
+{% endblock %}

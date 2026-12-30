@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<a class="back-link" href="{% url 'learn_book' lesson.book_id %}">{% icon "back" %}{{ lesson.book.subject }}</a>
+{% if lesson.description %}<p class="muted" style="margin-bottom:18px">{{ lesson.description|linebreaksbr }}</p>{% endif %}
+{% for v in videos %}<section class="panel"><h3>{{ v.title }}</h3><div class="video" data-video="{{ v.youtube_id }}"><button type="button" aria-label="Play {{ v.title }}" style="background-image:url('https://i.ytimg.com/vi/{{ v.youtube_id }}/hqdefault.jpg')"><span>{% icon "play" %}</span></button></div><p class="note">{% if v.minutes %}{{ v.minutes }} minutes. {% endif %}<a href="https://www.youtube.com/watch?v={{ v.youtube_id }}" target="_blank" rel="noopener"><u>Open on YouTube</u></a></p></section>{% endfor %}
+{% if pdfs %}<section class="panel"><h3>Read</h3><div class="row-list">{% for p in pdfs %}<a class="subject-btn" href="{% url 'pdf_reader' p.pk %}" target="_blank">{% icon "file" %}<span><b>{{ p.title }}</b><small>{{ p.get_kind_display }}, {{ p.size|filesizeformat }}</small></span></a>{% endfor %}</div></section>{% endif %}
+{% for q in quizzes %}<section class="panel"><h3>{% if q.owner_school_id %}Quiz from your school{% else %}Chapter quiz{% endif %}</h3><div class="bar" style="margin:0"><span class="muted">{{ q.questions.all|length }} question{{ q.questions.all|length|pluralize }}{% if q.best %}. Your best: {{ q.best.score }}/{{ q.best.total }}{% endif %}</span><a class="btn" href="{% url 'learn_quiz' q.pk %}">{% if q.best %}Try again{% else %}Take the quiz{% endif %}</a></div></section>{% endfor %}
+<div hidden>{% csrf_token %}</div>
+{% if not videos and not pdfs and not quizzes %}<div class="panel"><p class="empty">Nothing here yet. Your teacher will add videos and notes soon.</p></div>{% endif %}
+{% if progress.completed_at %}<p class="flash">You finished this lesson on {{ progress.completed_at|date:"j M Y" }}.</p>{% else %}<form method="post">{% csrf_token %}<button class="btn" name="action" value="finish">Mark as finished</button></form>{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/lesson.js' %}" defer></script>{% endblock %}

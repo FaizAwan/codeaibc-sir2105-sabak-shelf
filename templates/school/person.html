@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back-link" href="{{ back }}">{% icon "back" %}Back</a>
+<div class="panel"><form method="post">{% csrf_token %}{% include "partials/fields.html" %}<button class="btn" name="action" value="save">Save</button></form></div>
+<div class="panel"><h3>Login</h3><p class="muted" style="margin-bottom:14px">Username: <strong>{{ person.local_username|default:person.username }}</strong></p>
+{% if person.role == "student" %}<form method="post" data-confirm="Make a new PIN? The old one stops working.">{% csrf_token %}<button class="btn light" name="action" value="pin">New PIN</button></form>
+{% else %}<form method="post" class="bar">{% csrf_token %}<input name="password" required aria-label="New password" placeholder="New password" autocomplete="off" style="width:240px;margin:0"><button class="btn light" name="action" value="password">Set password</button></form>{% endif %}
+<form method="post" style="margin-top:14px"{% if person.is_active %} data-confirm="Remove {{ person.display_name }}? They can no longer log in. Their work is kept."{% endif %}>{% csrf_token %}<button class="btn {% if person.is_active %}danger{% else %}light{% endif %}" name="action" value="{% if person.is_active %}deactivate{% else %}activate{% endif %}">{% if person.is_active %}Remove {{ person.get_role_display|lower }}{% else %}Bring back{% endif %}</button></form></div>
+{% endblock %}

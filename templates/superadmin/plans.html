@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bar"><span class="muted">These plans and prices also appear on your website.</span><span class="push"></span><a class="btn small" href="{% url 'manage_plan_new' %}">Add a plan</a></div>
+<div class="panel"><div class="table-scroll"><table><thead><tr><th>Plan</th><th>Price a month</th><th>Students</th><th>Classes</th><th>Subjects</th><th></th></tr></thead><tbody>{% for p in plans %}<tr><td>{{ p }}</td><td>{% if p.is_custom %}Custom{% else %}Rs {{ p.monthly_price }}{% endif %}</td><td>{{ p.max_students|default_if_none:"No limit" }}</td><td>{{ p.max_classes|default_if_none:"No limit" }}</td><td>{{ p.max_subjects|default_if_none:"No limit" }}</td><td><a href="{% url 'manage_plan' p.pk %}"><u>Edit</u></a></td></tr>{% endfor %}</tbody></table></div></div>
+<div class="panel"><h3>How schools pay you</h3><form method="post">{% csrf_token %}{% include "partials/fields.html" %}<button class="btn">Save payment details</button></form></div>
+{% endblock %}

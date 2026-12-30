@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<a class="back-link" href="{% if user.role == 'superadmin' %}/manage/books/{{ book.pk }}/{% else %}/school/library/{{ book.pk }}/{% endif %}">{% icon "back" %}{{ book }}, {{ book.class_level }}</a>
+<section class="panel" id="videos"><h3>Videos</h3><div class="row-list">
+{% for v, mine in videos %}<div class="chapter"><a href="https://www.youtube.com/watch?v={{ v.youtube_id }}" target="_blank" rel="noopener"><img class="thumb" src="https://i.ytimg.com/vi/{{ v.youtube_id }}/mqdefault.jpg" alt="Preview of {{ v.title }}" width="120" height="68" loading="lazy"></a><div><b>{{ v.title }}</b><small>{% if v.minutes %}{{ v.minutes }} min. {% endif %}{% if user.role == "superadmin" %}{{ v.owner_school|default:"All schools" }}{% endif %}</small></div>{% include "partials/item_actions.html" with item=v kind="video" label="video" %}</div>
+{% empty %}<p class="empty">No videos yet.</p>{% endfor %}</div>
+<details class="add"{% if video_form.errors %} open{% endif %}><summary>Add a video</summary><form method="post" data-ajax>{% csrf_token %}{% include "partials/fields.html" with form=video_form %}<button class="btn" name="action" value="video_add">Add video</button></form></details></section>
+
+<section class="panel" id="pdfs"><h3>PDFs</h3><div class="row-list">
+{% for p, mine in pdfs %}<div class="chapter"><span class="num">{% icon "file" %}</span><div><b><a href="{% url 'pdf_reader' p.pk %}" target="_blank">{{ p.title }}</a></b><small>{{ p.get_kind_display }}, {{ p.size|filesizeformat }}{% if not p.can_download %}, no download button{% endif %}{% if user.role == "superadmin" %}. {{ p.owner_school|default:"All schools" }}{% endif %}</small></div>{% include "partials/item_actions.html" with item=p kind="pdf" label="PDF" %}</div>
+{% empty %}<p class="empty">No PDFs yet.</p>{% endfor %}</div>
+<details class="add"{% if pdf_form.errors %} open{% endif %}><summary>Add a PDF</summary><form method="post" enctype="multipart/form-data" data-ajax>{% csrf_token %}{% include "partials/fields.html" with form=pdf_form %}<p class="note" style="margin:0 0 12px">Upload only files you are licensed to use. Hiding the download button makes saving harder, but cannot fully stop it.</p><button class="btn" name="action" value="pdf_add">Add PDF</button></form></details></section>
+
+<section class="panel" id="quiz"><h3>Quiz</h3>
+{% for quiz, mine in quizzes %}{% if user.role == "superadmin" %}<p class="muted" style="margin-bottom:8px">{{ quiz.owner_school|default:"All schools" }}</p>{% endif %}<div class="row-list" style="margin-bottom:14px">
+{% for q in quiz.questions.all %}<div class="chapter"><span class="num">{{ forloop.counter }}</span><div><b>{{ q.text }}</b><small>{% for o in q.options.all %}{% if o.is_correct %}<strong>{{ o.text }} (correct)</strong>{% else %}{{ o.text }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</small></div>
+<div class="actions">{% if mine %}<a class="btn light small" href="?edit={{ q.pk }}#question">Edit</a><form method="post" data-ajax data-confirm="Delete this question?">{% csrf_token %}<input type="hidden" name="id" value="{{ q.pk }}"><button class="btn danger small" name="action" value="question_delete">Delete</button></form>{% else %}<span class="tag">From SabakShelf</span>{% endif %}</div></div>{% endfor %}</div>
+{% empty %}<p class="empty">No questions yet.</p>{% endfor %}
+<details class="add" id="question"{% if question_form.errors or editing %} open{% endif %}><summary>{% if editing %}Edit question{% else %}Add a question{% endif %}</summary>
+<form method="post" data-ajax>{% csrf_token %}{% if editing %}<input type="hidden" name="id" value="{{ editing.pk }}">{% endif %}
+{% if question_form.non_field_errors %}<p class="form-error" role="alert">{{ question_form.non_field_errors.0 }}</p>{% endif %}
+<label for="id_text">Question</label>{{ question_form.text }}{{ question_form.text.errors }}
+<fieldset class="options"><legend>Options: tick the correct one</legend>
+{% for n, field, chosen in question_form.option_rows %}<div class="option"><input type="radio" name="correct" value="{{ n }}" aria-label="Option {{ n }} is correct"{% if chosen %} checked{% endif %}><input name="option{{ n }}" value="{{ field.value|default_if_none:'' }}" maxlength="300" aria-label="Option {{ n }}" placeholder="Option {{ n }}{% if n > 2 %} (optional){% endif %}"></div>{% endfor %}</fieldset>
+{% if question_form.audience and not editing %}<label for="id_audience">Who can see it</label>{{ question_form.audience }}{% endif %}
+<button class="btn" name="action" value="{% if editing %}question_save{% else %}question_add{% endif %}">Save question</button>{% if editing %} <a class="btn light" href="{% url 'lesson_editor' lesson.pk %}">Cancel</a>{% endif %}</form></details></section>
+
+{% if user.role == "superadmin" %}<details class="panel"{% if lesson_form.errors %} open{% endif %}><summary>Lesson name and number</summary><form method="post" data-ajax>{% csrf_token %}{% include "partials/fields.html" with form=lesson_form %}<button class="btn" name="action" value="lesson_save">Save lesson</button></form></details>{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/lesson-editor.js' %}" defer></script>{% endblock %}

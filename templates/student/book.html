@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back-link" href="{% url 'learn' %}">{% icon "back" %}My subjects</a>
+<div class="panel"><h3>{{ book }}</h3><div class="row-list">{% for l in lessons %}<a class="chapter" href="{% url 'learn_lesson' l.pk %}"><span class="num">{{ l.number }}</span><div><b>{{ l.title }}</b>{% if l.done %}<small>Finished</small>{% endif %}</div><div class="tags">{% if l.has_video %}<span class="tag v">Video</span>{% endif %}{% if l.has_pdf %}<span class="tag">PDF</span>{% endif %}{% if l.has_quiz %}<span class="tag q">Quiz</span>{% endif %}{% if l.done %}<span class="pill">Done</span>{% endif %}</div></a>
+{% empty %}<p class="empty">Your teacher has not opened any lessons yet.</p>{% endfor %}</div></div>
+{% endblock %}

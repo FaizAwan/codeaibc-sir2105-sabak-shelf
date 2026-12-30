@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bar"><form method="get" class="bar" style="margin:0" role="search"><input name="q" value="{{ q }}" placeholder="Name, code or city" aria-label="Search schools" style="width:220px;margin:0"><button class="btn light small">Search</button></form><span class="push"></span>
+{% if archived %}<a class="btn light small" href="{% url 'manage_schools' %}">Active schools</a>{% else %}<a class="btn light small" href="?archived=1">Archived</a>{% endif %}<a class="btn small" href="{% url 'manage_school_new' %}">Add a school</a></div>
+<div class="panel">{% if schools %}<div class="table-scroll"><table><thead><tr><th>School</th><th>Code</th><th>Plan</th><th>Books</th><th>Students</th><th>Paid until</th><th>Status</th></tr></thead><tbody>
+{% for s in schools %}<tr><td><a href="{% url 'manage_school' s.pk %}"><u>{{ s }}</u></a>{% if s.city %}<br><small class="muted">{{ s.city }}</small>{% endif %}</td><td>{{ s.code }}</td><td>{{ s.plan }}</td><td>{{ s.n_books }}</td><td>{{ s.n_students }}</td><td>{{ s.paid_until|date:"j M Y" }}</td><td><span class="pill{% if s.status == 'suspended' %} late{% elif s.status == 'trial' %} warn{% endif %}">{{ s.get_status_display }}</span></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">{% if q %}No school matches your search.{% else %}No schools here yet.{% endif %}</p>{% endif %}</div>
+{% endblock %}

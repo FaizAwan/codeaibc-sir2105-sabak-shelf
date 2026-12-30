@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid two">
+<div class="panel"><h3>Classes</h3><p class="muted" style="margin-bottom:16px">{{ classes|join:", " }}</p><form method="post">{% csrf_token %}{% include "partials/fields.html" with form=class_form %}<button class="btn" name="action" value="class">Add class</button></form></div>
+<div class="panel"><h3>Subjects</h3><p class="muted" style="margin-bottom:16px">{{ subjects|join:", " }}</p><form method="post">{% csrf_token %}{% include "partials/fields.html" with form=subject_form %}<button class="btn" name="action" value="subject">Add subject</button></form></div>
+</div>
+{% endblock %}

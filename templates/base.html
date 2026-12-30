@@ -1,0 +1,42 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ title|default:"SabakShelf" }}{% endblock %} | SabakShelf</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+<link rel="stylesheet" href="{% static 'css/saas.css' %}">
+</head>
+<body{% if done_url %} data-done="{{ done_url }}"{% endif %}>
+<div class="shell">
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="sidebar" id="sidebar">
+    <a class="logo" href="/"><span class="logo-mark">{% icon "logo" %}</span>Sabak<span>Shelf</span></a>
+    {% if user.school.logo %}<img class="school-logo" src="{% url 'logo' user.school.pk %}" alt="{{ user.school.name }}">{% endif %}
+    <nav class="side-nav" aria-label="Main navigation">
+      {% for l in nav_links %}<a class="side-link{% if l.active %} active{% endif %}" href="{{ l.url }}"{% if l.active %} aria-current="page"{% endif %}>{% icon l.icon %}{{ l.label }}</a>{% endfor %}
+    </nav>
+    {% if user.role != "student" %}<a class="side-link" href="{% url 'password' %}">{% icon "edit" %}Change password</a>{% endif %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn light side-logout">Log out</button></form>
+  </aside>
+  <div class="main-col">
+    <div class="topbar">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">{% icon "menu" %}</button>
+      <h1 class="page-title">{% block heading %}{{ title }}{% endblock %}</h1>
+      <div class="user-chip"><span>{{ user.display_name }}<br><small>{% if user.school %}{{ user.school.name }}{% else %}{{ user.get_role_display }}{% endif %}</small></span><span class="avatar" aria-hidden="true">{{ user.display_name|first|upper }}</span></div>
+    </div>
+    <main class="content" id="main">
+      {% for m in messages %}<p class="flash {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+      {% if user.role == "school_admin" and request.plan_state == "grace" %}<p class="flash warning">Your plan ended on {{ user.school.paid_until|date:"j M Y" }}. Please <a href="{% url 'school_billing' %}"><u>send your payment receipt</u></a> to keep the school open.</p>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="{% static 'js/shell.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
+
+<link rel="stylesheet" href="{% static 'css/dynamic-ui.css' %}">
+<script src="{% static 'js/dynamic-ui.js' %}" defer></script>

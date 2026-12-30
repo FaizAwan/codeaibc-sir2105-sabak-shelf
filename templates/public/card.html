@@ -1,0 +1,15 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} | SabakShelf</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}"><link rel="stylesheet" href="{% static 'css/app.css' %}"><link rel="stylesheet" href="{% static 'css/saas.css' %}">
+<style>.plain{padding:0}</style>
+</head>
+<body><main class="login"><div class="login-card">
+<a class="logo" href="/"><span class="logo-mark">{% icon "logo" %}</span>Sabak<span>Shelf</span></a>
+{% block card %}{% endblock %}
+</div></main></body></html>
+
+<link rel="stylesheet" href="{% static 'css/dynamic-ui.css' %}">
+<script src="{% static 'js/dynamic-ui.js' %}" defer></script>

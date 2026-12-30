@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row-list">{% for d in requests %}<div class="chapter"><div><b>{{ d.school_name }}</b><small><a href="https://wa.me/{{ d.whatsapp|slice:'1:' }}" target="_blank" rel="noopener"><u>{{ d.whatsapp }}</u></a>. {{ d.classes }}. {{ d.created_at|date:"j M Y" }}</small></div><div class="actions">{% if d.status == "new" %}<a class="btn small" href="{% url 'manage_demo_approve' d.pk %}">Create school</a><form method="post" data-confirm="Close this request?">{% csrf_token %}<input type="hidden" name="id" value="{{ d.pk }}"><button class="btn danger small">Close</button></form>{% elif d.school %}<a href="{% url 'manage_school' d.school.pk %}"><u>{{ d.get_status_display }}</u></a>{% else %}<span class="pill warn">{{ d.get_status_display }}</span>{% endif %}</div></div>
+{% empty %}<div class="panel"><p class="empty">No requests yet. They arrive from the form on your website.</p></div>{% endfor %}</div>
+{% endblock %}

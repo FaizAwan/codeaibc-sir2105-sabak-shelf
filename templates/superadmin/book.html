@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back-link" href="{% url 'manage_books' %}">{% icon "back" %}All books</a>
+{% if book.archived_at %}<p class="flash warning">This book is archived. Schools cannot see it.</p>{% endif %}
+<div class="bar"><span class="muted">{{ book.class_level }}, {{ book.subject }}{% if book.edition %}, {{ book.edition }} edition{% endif %}{% if book.publisher %}, {{ book.publisher }}{% endif %}</span>
+  <span class="push"></span><a class="btn light small" href="{% url 'manage_book_edit' book.pk %}">Edit book</a>
+  <form method="post"{% if not book.archived_at %} data-confirm="Archive this book? Schools will stop seeing it until you restore it."{% endif %}>{% csrf_token %}<button class="btn {% if book.archived_at %}light{% else %}danger{% endif %} small" name="action" value="{% if book.archived_at %}restore{% else %}archive{% endif %}">{% if book.archived_at %}Restore{% else %}Archive{% endif %}</button></form>
+</div>
+<div class="panel"><h3>Lessons</h3><div class="row-list">
+{% for l in lessons %}<div class="chapter"><span class="num">{{ l.number }}</span><div><b>{{ l.title }}</b><small>{{ l.n_videos }} video{{ l.n_videos|pluralize }}, {{ l.n_pdfs }} PDF{{ l.n_pdfs|pluralize }}, {{ l.n_questions }} question{{ l.n_questions|pluralize }}</small></div>
+<div class="actions">{% if not book.archived_at %}<a class="btn small" href="{% url 'lesson_editor' l.pk %}">Edit content</a>{% endif %}<form method="post" data-confirm="Archive this lesson?">{% csrf_token %}<input type="hidden" name="id" value="{{ l.pk }}"><button class="btn danger small" name="action" value="lesson_archive">Archive</button></form></div></div>
+{% empty %}<p class="empty">No lessons yet. Paste the chapter list below.</p>{% endfor %}
+</div></div>
+<div class="panel"><h3>Add lessons from a chapter list</h3><form method="post">{% csrf_token %}{% form_token %}
+<label for="titles">One chapter on each line</label><textarea id="titles" name="titles" required placeholder="1. Living things and their homes&#10;2. Plants make their own food"></textarea>
+<button class="btn" name="action" value="lessons_add">Add lessons</button></form></div>
+<div class="panel"><h3>Schools using this book</h3><p class="muted">{% for s in schools %}<a href="/manage/schools/{{ s.pk }}/"><u>{{ s }}</u></a>{% if not forloop.last %}, {% endif %}{% empty %}No school yet. Open a school to assign this book.{% endfor %}</p></div>
+<details class="panel"><summary>Copy this book for a new edition</summary><form method="post">{% csrf_token %}{% form_token %}
+<label for="edition">New edition</label><input id="edition" name="edition" maxlength="60" required placeholder="e.g. 5th"><p class="note" style="margin:0 0 12px">Shared videos, PDFs and quizzes are copied. Files that belong to one school are not.</p>
+<button class="btn" name="action" value="duplicate">Make a copy</button></form></details>
+{% if archived_lessons %}<details class="panel"><summary>Archived lessons</summary><div class="row-list">{% for l in archived_lessons %}<div class="chapter"><span class="num">{{ l.number }}</span><div><b>{{ l.title }}</b></div><div class="actions"><form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ l.pk }}"><button class="btn light small" name="action" value="lesson_restore">Restore</button></form></div></div>{% endfor %}</div></details>{% endif %}
+{% endblock %}

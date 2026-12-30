@@ -1,0 +1,18 @@
+{% extends "public/card.html" %}
+{% block title %}Log in{% endblock %}
+{% block card %}
+<h1 class="login-title">Log in to your shelf</h1>
+<p class="login-sub">Students: use the school code, username and PIN on your slip.</p>
+<form method="post" class="plain">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+  <label for="school_code">School code (students only)</label>
+  <input id="school_code" name="school_code" value="{{ school_code }}" autocapitalize="none" autocomplete="organization" placeholder="Teachers and admins: leave empty">
+  <label for="identifier">Username or email</label>
+  <input id="identifier" name="identifier" value="{{ identifier }}" required autocapitalize="none" autocomplete="username">
+  <label for="secret">Password or PIN</label>
+  <input id="secret" name="secret" type="password" required autocomplete="current-password">
+  <button class="btn" style="width:100%">Log in</button>
+  <p class="note">Forgot your PIN or password? Ask your school.</p>
+</form>
+{% endblock %}

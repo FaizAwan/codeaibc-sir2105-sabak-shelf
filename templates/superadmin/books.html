@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bar">
+  <form method="get" class="bar" style="margin:0">
+    <select name="class" aria-label="Class" style="width:auto;margin:0"><option value="">All classes</option>{% for c in classes %}<option value="{{ c.pk }}"{% if cls == c.pk|stringformat:"s" %} selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+    <select name="subject" aria-label="Subject" style="width:auto;margin:0"><option value="">All subjects</option>{% for s in subjects %}<option value="{{ s.pk }}"{% if subject == s.pk|stringformat:"s" %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+    {% if archived %}<input type="hidden" name="archived" value="1">{% endif %}
+    <button class="btn light small">Show</button>
+  </form>
+  <span class="push"></span>
+  {% if archived %}<a class="btn light small" href="{% url 'manage_books' %}">Active books</a>{% else %}<a class="btn light small" href="?archived=1">Archived</a>{% endif %}
+  <a class="btn small" href="{% url 'manage_book_new' %}">Add a book</a>
+</div>
+<div class="row-list">
+{% for b in books %}<a class="subject-btn" href="{% url 'manage_book' b.pk %}">{% icon b.subject.icon %}<span><b>{{ b }}</b><small>{{ b.class_level }}, {{ b.subject }}. {{ b.n_lessons }} lesson{{ b.n_lessons|pluralize }}, {{ b.n_schools }} school{{ b.n_schools|pluralize }}{% if b.owner_school %}. Only {{ b.owner_school }}{% endif %}</small></span></a>
+{% empty %}<div class="panel"><p class="empty">{% if archived %}No archived books.{% else %}No books here yet. Add a book, then paste its chapter list.{% endif %}</p></div>{% endfor %}
+</div>
+{% endblock %}

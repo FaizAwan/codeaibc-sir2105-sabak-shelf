@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back-link" href="{% url 'school_library' %}">{% icon "back" %}Library</a>
+<div class="bar"><span class="muted">{{ book.class_level }}, {{ book.subject }}{% if book.edition %}, {{ book.edition }} edition{% endif %}. Students see a lesson only after you open it.</span><span class="push"></span>{% if waiting %}<form method="post" data-confirm="Open all {{ waiting }} waiting lessons for students?">{% csrf_token %}<button class="btn small" name="action" value="approve_all">Open whole book</button></form>{% endif %}</div>
+<div class="panel"><div class="row-list">{% for l in lessons %}<div class="chapter"><span class="num">{{ l.number }}</span><div><b>{{ l.title }}</b><small>{{ l.n_videos }} video{{ l.n_videos|pluralize }}, {{ l.n_pdfs }} PDF{{ l.n_pdfs|pluralize }}, {{ l.n_questions }} question{{ l.n_questions|pluralize }}</small></div>
+<div class="actions"><span class="pill{% if not l.approved %} warn{% endif %}">{% if l.approved %}Open{% else %}Waiting{% endif %}</span><a class="btn light small" href="{% url 'lesson_editor' l.pk %}">Check and add</a><form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ l.pk }}"><button class="btn {% if l.approved %}light {% endif %}small" name="action" value="{% if l.approved %}hide{% else %}approve{% endif %}">{% if l.approved %}Hide{% else %}Open for students{% endif %}</button></form></div></div>
+{% empty %}<p class="empty">No lessons in this book yet.</p>{% endfor %}</div></div>
+{% endblock %}

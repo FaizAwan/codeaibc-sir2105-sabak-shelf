@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+{% if books %}<div class="panel"><h3>{{ user.class_level }}: {{ percent }}% finished</h3><progress class="meter" max="100" value="{{ percent }}" aria-label="Lessons finished">{{ percent }}%</progress></div>
+<div class="row-list">{% for b in books %}<a class="subject-btn" href="{% url 'learn_book' b.pk %}">{% icon b.subject.icon %}<span><b>{{ b.subject }}</b><small>{{ b }}. {{ b.percent }}% finished</small></span></a>{% endfor %}</div>
+{% else %}<div class="panel"><p class="empty">Your teacher has not added any books yet. Please check again soon.</p></div>{% endif %}
+{% endblock %}

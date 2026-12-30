@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="kpis"><a class="kpi" href="{% url 'manage_schools' %}"><b>{{ n_schools }}</b><span>schools</span></a><div class="kpi"><b>{{ n_students }}</b><span>students</span></div><a class="kpi" href="{% url 'manage_payments' %}"><b>{{ n_payments }}</b><span>payments to check</span></a><a class="kpi" href="{% url 'manage_demo_requests' %}"><b>{{ n_requests }}</b><span>new demo requests</span></a></div>
+<div class="panel"><h3>Plans ending within 7 days</h3>{% if ending %}<div class="table-scroll"><table><thead><tr><th>School</th><th>Plan</th><th>Paid until</th></tr></thead><tbody>
+{% for s in ending %}<tr><td><a href="{% url 'manage_school' s.pk %}"><u>{{ s }}</u></a></td><td>{{ s.plan }}</td><td>{{ s.paid_until|date:"j M Y" }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">No plan ends this week.</p>{% endif %}</div>
+{% endblock %}

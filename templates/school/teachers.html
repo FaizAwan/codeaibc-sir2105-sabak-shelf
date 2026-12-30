@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bar"><span class="push"></span><a class="btn small" href="{% url 'school_teacher_new' %}">Add a teacher</a></div>
+<div class="panel">{% if teachers %}<div class="table-scroll"><table><thead><tr><th>Name</th><th>Username</th><th>Teaches</th><th></th></tr></thead><tbody>{% for t in teachers %}<tr><td dir="auto">{{ t.display_name }}{% if not t.is_active %} <span class="pill late">Removed</span>{% endif %}</td><td>{{ t.username }}</td><td>{{ t.teaching.all|join:", "|default:"Nothing yet" }}</td><td><a href="{% url 'school_teacher' t.pk %}"><u>Edit</u></a></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">No teachers yet.</p>{% endif %}</div>
+{% endblock %}

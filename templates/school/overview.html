@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+{% if waiting %}<p class="flash warning">{{ waiting }} lesson{{ waiting|pluralize }} waiting for approval. <a href="{% url 'school_library' %}"><u>Open the library</u></a></p>{% endif %}
+{% if chosen %}
+<div class="classes" style="justify-content:flex-start;margin-bottom:20px">{% for c in classes %}<a class="class-btn{% if c == chosen %} active{% endif %}" href="?class={{ c.pk }}"{% if c == chosen %} aria-current="true"{% endif %}>{{ c }}</a>{% endfor %}</div>
+<div class="kpis"><div class="kpi"><b>{{ rows|length }}</b><span>students in {{ chosen }}</span></div><div class="kpi"><b>{{ average }}%</b><span>average progress</span></div><div class="kpi"><b>{{ on_track }}</b><span>on track</span></div><div class="kpi"><b>{{ need_help }}</b><span>need extra help</span></div></div>
+<div class="panel"><h3>{{ chosen }} progress{% if user.role == "teacher" %} in your subjects{% endif %}</h3>{% if rows %}<div class="table-scroll"><table><thead><tr><th>Student</th><th>Finished</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td dir="auto">{{ r.student.display_name }}</td><td>{{ r.percent }}%</td><td><span class="pill{% if r.percent < 60 %} late{% elif r.percent < 80 %} warn{% endif %}">{{ r.label }}</span></td><td><a href="{% url 'school_results' r.student.pk %}"><u>Quiz results</u></a></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">No students in this class yet.</p>{% endif %}</div>
+{% else %}<div class="panel"><p class="empty">{% if user.role == "teacher" %}Ask your school admin to choose your classes and subjects.{% else %}Add students and open lessons to see progress here.{% endif %}</p></div>{% endif %}
+{% endblock %}

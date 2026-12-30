@@ -1,0 +1,7 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ pdf.title }} | SabakShelf</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}"><link rel="stylesheet" href="{% static 'css/app.css' %}"><link rel="stylesheet" href="{% static 'css/saas.css' %}"></head>
+<body class="reader"><div class="topbar"><h1 class="page-title">{{ pdf.title }}</h1><div class="actions"><button class="btn light small" id="out" type="button" aria-label="Zoom out">A-</button><button class="btn light small" id="in" type="button" aria-label="Zoom in">A+</button>{% if pdf.can_download %}<a class="btn small" href="{% url 'pdf' pdf.pk %}?download=1">Download</a>{% endif %}</div></div>
+<main id="pages" data-url="{% url 'pdf' pdf.pk %}" data-base="{{ pdfjs_base }}" data-lib="{% static 'vendor/pdfjs/pdf.min.mjs' %}" data-worker="{% static 'vendor/pdfjs/pdf.worker.min.mjs' %}"><p class="empty" id="status" role="status">Opening the PDF...</p></main>
+<script type="module" src="{% static 'js/reader.js' %}"></script></body></html>

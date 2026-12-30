@@ -1,0 +1,3 @@
+{% extends "public/card.html" %}
+{% block title %}Plan ended{% endblock %}
+{% block card %}<h1 class="login-title">Your school's plan has ended</h1><p class="login-sub">Your lessons and results are safe. Please ask your school office to renew, then log in again.</p><form method="post" action="{% url 'logout' %}" class="plain">{% csrf_token %}<button class="btn">Log out</button></form>{% endblock %}

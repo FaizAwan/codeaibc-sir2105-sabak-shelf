@@ -1,0 +1,6 @@
+{% if form.non_field_errors %}<div class="form-error" role="alert">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+<div class="fields">
+{% for f in form %}{% if f.is_hidden %}{{ f }}{% elif f.field.widget.allow_multiple_selected and f.field.widget.input_type == "checkbox" %}<fieldset class="pick wide"><legend>{{ f.label }}</legend>{{ f }}{% if not f.field.choices %}<p class="note">Your school has no books yet, so there is nothing to choose.</p>{% endif %}{{ f.errors }}</fieldset>
+{% elif f.field.widget.input_type == "checkbox" %}<div class="wide"><label class="check">{{ f }} {{ f.label }}</label>{{ f.errors }}</div>
+{% else %}<div{% if f.field.widget.attrs.rows %} class="wide"{% endif %}><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if f.help_text %}<span class="helptext">{{ f.help_text }}</span>{% endif %}{{ f.errors }}</div>{% endif %}{% endfor %}
+</div>

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="bar no-print"><p class="flash warning" style="margin:0;flex:1 1 280px">Print or write these down now. For safety, a PIN is shown only once.</p><button class="btn" type="button" id="print">Print slips</button><a class="btn light" href="{% url 'school_students' %}">Done</a></div>
+<div class="slips">{% for s, pin in pairs %}<div class="slip" data-pin="{{ pin }}"><strong dir="auto">{{ s.display_name }}</strong><span>{{ school.name }}, {{ s.class_level }}</span><dl><dt>Website</dt><dd>{{ login_address }}</dd><dt>School code</dt><dd>{{ school.code }}</dd><dt>Username</dt><dd>{{ s.local_username }}</dd><dt>PIN</dt><dd>{{ pin }}</dd></dl></div>{% endfor %}</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/slips.js' %}" defer></script>{% endblock %}
