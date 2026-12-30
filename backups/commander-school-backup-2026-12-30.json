@@ -3,29 +3,30 @@
   "school": {
     "id": 2,
     "name": "Commander Public Higher Secondary School",
-    "code": "cphss",
-    "city": "Gujranwala",
-    "whatsapp": "03001234567",
-    "plan": {"id": 1, "name": "Standard"},
+    "code": "74900",
+    "city": "Commander City Deh Babar Band M-9 Motorway Jamshoro",
+    "whatsapp": "+923202028068",
+    "logo": "",
+    "plan": {"id": 2, "name": "School"},
     "status": "trial",
-    "trial_ends": "2027-01-27",
-    "paid_until": null,
-    "created_at": "2026-12-28 11:14:55.991784+00:00",
+    "paid_until": "2027-01-20",
+    "created_at": "2026-12-21 09:47:58.919782+00:00",
     "archived_at": null
   },
   "plan": {
-    "id": 1, "name": "Standard", "price": "6000.00", "period_days": 30,
-    "max_students": 500, "max_teachers": 40, "max_books": 60,
-    "is_active": true, "sort_order": 1
+    "id": 2, "name": "School", "monthly_price": 4999,
+    "max_students": null, "max_classes": null, "max_subjects": null,
+    "is_custom": false, "order": 2
   },
   "users": [
     {
-      "id": 5, "username": "admins", "email": "", "first_name": "", "last_name": "",
-      "full_name": "", "role": "school_admin", "school_id": 2,
-      "class_level_id": null, "section": "", "roll_number": "", "whatsapp": "",
+      "id": 10, "username": "admins", "email": "", "first_name": "", "last_name": "",
+      "role": "school_admin", "school_id": 2, "class_level_id": null,
+      "local_username": "", "must_change_password": false,
       "is_active": true, "is_staff": false, "is_superuser": false,
-      "last_login": null, "date_joined": "2026-12-28 11:14:56.037386+00:00",
-      "archived_at": null, "groups": [], "user_permissions": []
+      "last_login": "2026-12-23 15:13:35.217446+00:00",
+      "date_joined": "2026-12-21 09:47:58.924633+00:00",
+      "groups": [], "user_permissions": []
     }
   ],
   "teachers": [],
@@ -78,5 +79,5 @@
     }
   ],
   "other_related_data": "No payments, lesson approvals, quiz attempts, teachers, students or teaching assignments existed for Commander school.",
-  "restore_steps": "Create the new demo/school account, set school name/code/city/WhatsApp/plan/status/trial dates as above, assign shared books Demo Science 5 and Demo Mathematics 5, recreate owned books Reading Circle 2 (Class 2 English) and Nargis - Urdu ka Guldasta (Class 4 Urdu), recreate lessons/objectives/summaries in order, and recreate the Habitat check quiz with its questions, options and correct answers."
+  "restore_steps": "Create the new demo/school account, set school name/code/city/WhatsApp/plan/status/paid-until as above, assign shared books Demo Science 5 and Demo Mathematics 5, recreate owned books Reading Circle 2 (Class 2 English) and Nargis - Urdu ka Guldasta (Class 4 Urdu), recreate lessons/objectives/summaries in order, and recreate the Habitat check quiz with its questions, options and correct answers."
 }
