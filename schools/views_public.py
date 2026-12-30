@@ -81,3 +81,259 @@ def logo(request, pk):
     if request.user.role != "superadmin":
         schools = schools.filter(pk=request.user.school_id)
     return stream(get_object_or_404(schools, pk=pk).logo)
+
+
+# --- Public shelf: school first, then class, then subject -----------------
+# The landing page must not render any school's books before a school is
+# chosen, so the old shared-books shelf is replaced with an empty one and
+# the picker below is fed step by step by shelf_data().  Every step is
+# filtered on the server by the selected school: a book only appears for a
+# school when it is assigned to that school (SchoolBook) and is either a
+# shared catalogue book or owned by that same school.  A book owned by a
+# different school can therefore never appear, even if an assignment row
+# existed by mistake.  Only book and chapter titles are exposed, never
+# PDF/video files or lesson content.
+from django.http import JsonResponse
+
+from .models import ClassLevel, Subject, TeachingAssignment
+
+
+def _public_shelf():
+    return []
+
+
+def _school_books(school):
+    return (
+        Book.objects.filter(archived_at=None, school_books__school=school)
+        .filter(Q(owner_school=None) | Q(owner_school=school))
+        .select_related("class_level", "subject")
+        .distinct()
+    )
+
+
+def shelf_data(request):
+    school_id = request.GET.get("school", "")
+    if not is_id(school_id):
+        schools = (
+            School.objects.filter(archived_at=None)
+            .exclude(status=School.Status.SUSPENDED)
+            .order_by("name")
+        )
+        return JsonResponse(
+            {"schools": [{"id": s.pk, "name": s.name, "city": s.city} for s in schools]}
+        )
+    school = School.objects.filter(
+        pk=school_id, archived_at=None
+    ).exclude(status=School.Status.SUSPENDED).first()
+    if school is None:
+        return JsonResponse({"schools": [], "message": "That school is not available."})
+    books = _school_books(school)
+    class_id = request.GET.get("class", "")
+    if not is_id(class_id):
+        class_ids = set(books.values_list("class_level_id", flat=True))
+        class_ids.update(
+            TeachingAssignment.objects.filter(school=school).values_list(
+                "class_level_id", flat=True
+            )
+        )
+        classes = ClassLevel.objects.filter(pk__in=class_ids).order_by("number")
+        return JsonResponse(
+            {
+                "school": {"id": school.pk, "name": school.name},
+                "classes": [
+                    {"id": c.pk, "label": f"Class {c.number}", "number": c.number}
+                    for c in classes
+                ],
+            }
+        )
+    class_level = ClassLevel.objects.filter(pk=class_id).first()
+    school_class_ids = set(books.values_list("class_level_id", flat=True)) | set(
+        TeachingAssignment.objects.filter(school=school).values_list(
+            "class_level_id", flat=True
+        )
+    )
+    if class_level is None or class_level.pk not in school_class_ids:
+        return JsonResponse(
+            {
+                "school": {"id": school.pk, "name": school.name},
+                "subjects": [],
+                "message": "No book has been added yet for this school and class.",
+            }
+        )
+    books = books.filter(class_level=class_level)
+    subject_id = request.GET.get("subject", "")
+    if not is_id(subject_id):
+        subjects = (
+            Subject.objects.filter(pk__in=books.values_list("subject_id", flat=True))
+            .annotate(
+                book_count=Count("books", filter=Q(books__in=books), distinct=True)
+            )
+            .order_by("name")
+        )
+        return JsonResponse(
+            {
+                "school": {"id": school.pk, "name": school.name},
+                "class": {"id": class_level.pk, "label": f"Class {class_level.number}"},
+                "subjects": [
+                    {"id": s.pk, "name": s.name, "book_count": s.book_count}
+                    for s in subjects
+                ],
+            }
+        )
+    subject = Subject.objects.filter(pk=subject_id).first()
+    chosen = list(books.filter(subject=subject).order_by("title")) if subject else []
+    if subject is None or not chosen:
+        return JsonResponse(
+            {
+                "school": {"id": school.pk, "name": school.name},
+                "class": {"id": class_level.pk, "label": f"Class {class_level.number}"},
+                "books": [],
+                "message": "No book has been added yet for this school, class and subject.",
+            }
+        )
+    return JsonResponse(
+        {
+            "school": {"id": school.pk, "name": school.name},
+            "class": {"id": class_level.pk, "label": f"Class {class_level.number}"},
+            "subject": {"id": subject.pk, "name": subject.name},
+            "books": [
+                {
+                    "id": b.pk,
+                    "title": b.title,
+                    "series": b.series,
+                    "edition": b.edition,
+                    "author": b.author,
+                    "chapters": list(
+                        b.lessons.filter(archived_at=None)
+                        .order_by("number", "title")
+                        .values_list("title", flat=True)
+                    ),
+                }
+                for b in chosen
+            ],
+        }
+    )
+
+
+# Corrected shelf_data: field and relation names verified against
+# library/models.py, schools/models.py and library/access.py.  This final
+# definition is the one schools/urls.py resolves.
+from django.db.models import Exists, OuterRef
+
+from library.models import SchoolBook
+
+
+def _school_books(school):
+    assigned = SchoolBook.objects.filter(book=OuterRef("pk"), school=school)
+    return (
+        Book.objects.filter(archived_at=None)
+        .filter(Q(owner_school=None) | Q(owner_school=school))
+        .annotate(_assigned=Exists(assigned))
+        .filter(_assigned=True)
+        .select_related("class_level", "subject")
+    )
+
+
+def _school_class_ids(school, books):
+    ids = set(books.values_list("class_level_id", flat=True))
+    ids.update(
+        TeachingAssignment.objects.filter(teacher__school=school).values_list(
+            "class_level_id", flat=True
+        )
+    )
+    return ids
+
+
+def shelf_data(request):
+    school_id = request.GET.get("school", "")
+    if not is_id(school_id):
+        schools = (
+            School.objects.filter(archived_at=None)
+            .exclude(status=School.Status.SUSPENDED)
+            .order_by("name")
+        )
+        return JsonResponse(
+            {"schools": [{"id": s.pk, "name": s.name, "city": s.city} for s in schools]}
+        )
+    school = (
+        School.objects.filter(pk=school_id, archived_at=None)
+        .exclude(status=School.Status.SUSPENDED)
+        .first()
+    )
+    if school is None:
+        return JsonResponse({"schools": [], "message": "That school is not available."})
+    school_json = {"id": school.pk, "name": school.name}
+    books = _school_books(school)
+    class_ids = _school_class_ids(school, books)
+    class_id = request.GET.get("class", "")
+    if not is_id(class_id):
+        classes = ClassLevel.objects.filter(pk__in=class_ids).order_by("number")
+        return JsonResponse(
+            {
+                "school": school_json,
+                "classes": [
+                    {"id": c.pk, "label": f"Class {c.number}", "number": c.number}
+                    for c in classes
+                ],
+            }
+        )
+    class_level = ClassLevel.objects.filter(pk=class_id).first()
+    if class_level is None or class_level.pk not in class_ids:
+        return JsonResponse(
+            {
+                "school": school_json,
+                "subjects": [],
+                "message": "No book has been added yet for this school and class.",
+            }
+        )
+    class_json = {"id": class_level.pk, "label": f"Class {class_level.number}"}
+    books = books.filter(class_level=class_level)
+    subject_id = request.GET.get("subject", "")
+    if not is_id(subject_id):
+        counts = {}
+        for subject_pk in books.values_list("subject_id", flat=True):
+            counts[subject_pk] = counts.get(subject_pk, 0) + 1
+        subjects = Subject.objects.filter(pk__in=counts).order_by("name")
+        return JsonResponse(
+            {
+                "school": school_json,
+                "class": class_json,
+                "subjects": [
+                    {"id": s.pk, "name": s.name, "book_count": counts[s.pk]}
+                    for s in subjects
+                ],
+            }
+        )
+    subject = Subject.objects.filter(pk=subject_id).first()
+    chosen = list(books.filter(subject=subject).order_by("title")) if subject else []
+    if subject is None or not chosen:
+        return JsonResponse(
+            {
+                "school": school_json,
+                "class": class_json,
+                "books": [],
+                "message": "No book has been added yet for this school, class and subject.",
+            }
+        )
+    return JsonResponse(
+        {
+            "school": school_json,
+            "class": class_json,
+            "subject": {"id": subject.pk, "name": subject.name},
+            "books": [
+                {
+                    "id": b.pk,
+                    "title": b.title,
+                    "series": b.series,
+                    "edition": b.edition,
+                    "publisher": b.publisher,
+                    "chapters": list(
+                        b.lessons.filter(archived_at=None)
+                        .order_by("number", "title")
+                        .values_list("title", flat=True)
+                    ),
+                }
+                for b in chosen
+            ],
+        }
+    )

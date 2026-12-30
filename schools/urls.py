@@ -27,3 +27,6 @@ urlpatterns = [
     path("school/teachers/<int:pk>/", views.teacher, name="school_teacher"),
     path("school/results/<int:pk>/", views.student_results, name="school_results"),
 ]
+
+# Public shelf picker (school, then class, then subject): see views_public.shelf_data.
+urlpatterns += [path("shelf/", views_public.shelf_data, name="shelf_data")]
