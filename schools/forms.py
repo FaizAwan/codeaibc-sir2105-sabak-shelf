@@ -128,3 +128,21 @@ class DemoRequestForm(forms.ModelForm):
 
     def clean_whatsapp(self):
         return clean_whatsapp(self.cleaned_data["whatsapp"])
+
+
+# The super admin edits every school detail, including the school code
+# students type to log in, so the edit form carries it too.
+SchoolEditForm._meta.fields = [
+    "name", "code", "city", "whatsapp", "plan", "status", "paid_until", "logo",
+]
+_school_edit_fields = dict(SchoolEditForm.base_fields)
+_school_edit_fields["code"] = LowerCharField(
+    max_length=12,
+    label="School code",
+    help_text="Students type this to log in. 4 to 12 letters or numbers.",
+    validators=list(School._meta.get_field("code").validators),
+)
+SchoolEditForm.base_fields = {
+    name: _school_edit_fields[name] for name in SchoolEditForm._meta.fields
+}
+del _school_edit_fields

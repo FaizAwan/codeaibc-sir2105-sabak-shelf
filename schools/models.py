@@ -86,3 +86,14 @@ class DemoRequest(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+# The shelf now runs Class 2 to 12, so demo requests ask in those ranges.
+DemoRequest.CLASSES = [
+    ("Class 2 to 5", "Class 2 to 5"),
+    ("Class 6 to 8", "Class 6 to 8"),
+    ("Class 9 to 10", "Class 9 to 10"),
+    ("Class 11 to 12", "Class 11 to 12"),
+    ("Class 2 to 12", "Class 2 to 12 (all)"),
+]
+DemoRequest._meta.get_field("classes").choices = DemoRequest.CLASSES
