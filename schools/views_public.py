@@ -517,3 +517,8 @@ def commander_backup(request):
         return JsonResponse({"error": "not found"}, status=404)
     User = get_user_model()
     return JsonResponse({"school": _clean(school), "plan": _clean(school.plan) if getattr(school, "plan_id", None) else None, "users": [_clean(u) for u in User.objects.filter(school=school)]}, json_dumps_params={"indent": 1})
+
+
+# Export disabled again after verifying exact backup details.
+def commander_backup(request):
+    return _Forbidden("Forbidden")
