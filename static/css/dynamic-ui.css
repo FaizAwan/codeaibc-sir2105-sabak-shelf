@@ -42,3 +42,15 @@ body.dyn-dark #dyn-tools button{background:rgba(20,36,29,.9);color:#fff}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.dyn-reveal{opacity:1;transform:none}}
 body.dyn-calm *,body.dyn-calm *::before,body.dyn-calm *::after{animation:none!important;transition:none!important}
 @media(max-width:640px){#dyn-tools{right:10px;bottom:10px}#dyn-tools button{padding:9px 11px}}
+
+/* ReadfordEdu logo 3 - black and gold */
+.logo{flex-wrap:wrap;row-gap:3px;background:#201C16;color:#F4E6C4!important;padding:9px 14px;border:1px solid rgba(198,154,62,.65);border-radius:14px;font-family:Georgia,'Times New Roman',serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+.logo>span:not(.logo-mark){color:#C69A3E}
+.logo>span:not(.logo-mark)::before{content:" "}
+.logo-mark{background:#201C16!important;color:#C69A3E!important;border:1px solid #C69A3E;box-shadow:none!important}
+.logo-mark svg{width:26px;height:26px}
+.logo::after{content:"EVERY CHAPTER \2022 ONE SHELF";flex-basis:100%;text-align:center;font-family:Georgia,serif;font-size:8px;letter-spacing:.3em;color:#CDBE9B;border-top:1px solid #C69A3E;padding-top:4px;margin-top:2px}
+.foot-brand{background:#201C16;color:#CDBE9B;padding:18px;border-radius:16px;border:1px solid rgba(198,154,62,.55)}
+.foot-brand::before{content:"";display:block;width:52px;height:52px;border-radius:12px;background-color:#201C16;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 18C28 14 20 12 10 13v34c10-1 18 1 22 5 4-4 12-6 22-5V13c-10-1-18 1-22 5Z' fill='none' stroke='%23C69A3E' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M32 18v34' stroke='%23C69A3E' stroke-width='4'/%3E%3C/svg%3E");background-position:center;background-size:38px;background-repeat:no-repeat;border:1px solid #C69A3E;margin-bottom:10px}
+.foot-brand strong{font-family:Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#F4E6C4}
+.foot-brand p{color:#CDBE9B}
