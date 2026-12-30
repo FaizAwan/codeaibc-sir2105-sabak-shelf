@@ -97,3 +97,27 @@ DemoRequest.CLASSES = [
     ("Class 2 to 12", "Class 2 to 12 (all)"),
 ]
 DemoRequest._meta.get_field("classes").choices = DemoRequest.CLASSES
+
+
+
+class PasswordResetRequest(models.Model):
+    """Forgot-password request handled by the super admin (no email server)."""
+
+    class Status(models.TextChoices):
+        NEW = "new", "New"
+        DONE = "done", "Password reset"
+        CLOSED = "closed", "Closed"
+
+    username_or_email = models.CharField(max_length=150)
+    school_name = models.CharField(max_length=150, blank=True)
+    contact = models.CharField(max_length=150, help_text="WhatsApp number or email to reply on")
+    note = models.TextField(blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.NEW)
+    created_at = models.DateTimeField(auto_now_add=True)
+    handled_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Password reset for {self.username_or_email}"

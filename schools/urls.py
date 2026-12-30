@@ -30,3 +30,9 @@ urlpatterns = [
 
 # Public shelf picker (school, then class, then subject): see views_public.shelf_data.
 urlpatterns += [path("shelf/", views_public.shelf_data, name="shelf_data")]
+
+# Forgot password (super-admin reset requests): see views_public.
+urlpatterns += [
+    path("forgot-password/", views_public.forgot_password, name="forgot_password"),
+    path("manage/password-resets/", views_public.password_reset_requests, name="manage_password_resets"),
+]

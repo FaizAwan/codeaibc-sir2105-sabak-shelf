@@ -337,3 +337,75 @@ def shelf_data(request):
             ],
         }
     )
+
+
+# --- Forgot password -------------------------------------------------------
+# No email server is configured, so a reset link cannot be emailed.  The
+# user sends a reset request here; the super admin verifies it, sets a new
+# temporary password below, and replies on the contact given.  Passwords
+# are never shown or emailed by the system.
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+
+from .models import PasswordResetRequest
+
+
+def forgot_password(request):
+    sent = False
+    if request.method == "POST":
+        identifier = request.POST.get("username_or_email", "").strip()[:150]
+        contact = request.POST.get("contact", "").strip()[:150]
+        if identifier and contact:
+            PasswordResetRequest.objects.update_or_create(
+                username_or_email=identifier,
+                contact=contact,
+                status=PasswordResetRequest.Status.NEW,
+                defaults={
+                    "school_name": request.POST.get("school_name", "").strip()[:150],
+                    "note": request.POST.get("note", "").strip()[:1000],
+                },
+            )
+            sent = True
+        else:
+            messages.error(request, "Please give your username or email, and a WhatsApp number or email we can reply on.")
+    return render(request, "public/forgot_password.html", {"sent": sent})
+
+
+@superadmin_only
+def password_reset_requests(request):
+    User = get_user_model()
+    if request.method == "POST":
+        req = get_object_or_404(PasswordResetRequest, pk=request.POST.get("id"))
+        if request.POST.get("action") == "close":
+            req.status = PasswordResetRequest.Status.CLOSED
+            req.handled_at = timezone.now()
+            req.save(update_fields=["status", "handled_at"])
+            messages.success(request, "Reset request closed.")
+        else:
+            user = get_object_or_404(User, pk=request.POST.get("user_id"))
+            new_password = request.POST.get("new_password", "")
+            if len(new_password) < 8:
+                messages.error(request, "New password must be at least 8 characters.")
+            else:
+                user.set_password(new_password)
+                user.save(update_fields=["password"])
+                req.status = PasswordResetRequest.Status.DONE
+                req.handled_at = timezone.now()
+                req.save(update_fields=["status", "handled_at"])
+                messages.success(
+                    request,
+                    f"Password reset for {user.username}. Tell them the temporary "
+                    f"password on {req.contact} and ask them to change it after logging in.",
+                )
+        return redirect("manage_password_resets")
+    rows = []
+    for req in PasswordResetRequest.objects.all()[:100]:
+        candidates = User.objects.filter(
+            Q(username__iexact=req.username_or_email) | Q(email__iexact=req.username_or_email)
+        ).select_related("school")
+        rows.append({"req": req, "candidates": candidates})
+    return render(
+        request,
+        "superadmin/password_resets.html",
+        {"title": "Password reset requests", "rows": rows},
+    )
