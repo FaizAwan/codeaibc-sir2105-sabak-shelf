@@ -501,3 +501,8 @@ def commander_backup(request):
                                     targets[model].append(r.pk)
         data["related"] = related
     return JsonResponse(data, json_dumps_params={"indent": 1})
+
+
+# Backup export disabled after use (backup is in backups/ in the project).
+def commander_backup(request):
+    return _Forbidden("Forbidden")

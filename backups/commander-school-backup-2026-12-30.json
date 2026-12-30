@@ -1,0 +1,82 @@
+{
+  "backup_note": "Commander Public Higher Secondary School data saved 2026-12-30 before deleting the school, so it can be restored into a new demo account later. No passwords or password hashes. Shared catalogue books 1 and 2 were NOT deleted; only their assignment to Commander was removed. Owned books 3 and 4 are fully recorded here.",
+  "school": {
+    "id": 2,
+    "name": "Commander Public Higher Secondary School",
+    "code": "cphss",
+    "city": "Gujranwala",
+    "whatsapp": "03001234567",
+    "plan": {"id": 1, "name": "Standard"},
+    "status": "trial",
+    "trial_ends": "2027-01-27",
+    "paid_until": null,
+    "created_at": "2026-12-28 11:14:55.991784+00:00",
+    "archived_at": null
+  },
+  "plan": {
+    "id": 1, "name": "Standard", "price": "6000.00", "period_days": 30,
+    "max_students": 500, "max_teachers": 40, "max_books": 60,
+    "is_active": true, "sort_order": 1
+  },
+  "users": [
+    {
+      "id": 5, "username": "admins", "email": "", "first_name": "", "last_name": "",
+      "full_name": "", "role": "school_admin", "school_id": 2,
+      "class_level_id": null, "section": "", "roll_number": "", "whatsapp": "",
+      "is_active": true, "is_staff": false, "is_superuser": false,
+      "last_login": null, "date_joined": "2026-12-28 11:14:56.037386+00:00",
+      "archived_at": null, "groups": [], "user_permissions": []
+    }
+  ],
+  "teachers": [],
+  "students": [],
+  "teaching_assignments": [],
+  "assigned_book_ids": [1, 2, 3, 4],
+  "books": [
+    {"id": 1, "title": "Demo Science 5", "series": "", "edition": "", "publisher": "", "cover": "", "class": "Class 5", "class_level_id": 3, "subject": "Science", "subject_id": 10, "owner_school": null, "shared_catalogue": true},
+    {"id": 2, "title": "Demo Mathematics 5", "series": "", "edition": "", "publisher": "", "cover": "", "class": "Class 5", "class_level_id": 3, "subject": "Mathematics", "subject_id": 7, "owner_school": null, "shared_catalogue": true},
+    {"id": 3, "title": "Reading Circle 2", "series": "OUP", "edition": "2nd Edition", "publisher": "Oxford", "cover": "book/82e046f55daa4a0f9a2b227652294cf7.jpg", "class": "Class 2", "class_level_id": 6, "subject": "English", "subject_id": 1, "owner_school_id": 2, "shared_catalogue": false},
+    {"id": 4, "title": "Nargis - Urdu ka Guldasta", "series": "Urdu ka Guldasta", "edition": "3rd Edition", "publisher": "Oxford", "cover": "", "class": "Class 4", "class_level_id": 2, "subject": "Urdu", "subject_id": 9, "owner_school_id": 2, "shared_catalogue": false}
+  ],
+  "school_book_assignments": [
+    {"id": 3, "school_id": 2, "book_id": 1},
+    {"id": 4, "school_id": 2, "book_id": 2},
+    {"id": 5, "school_id": 2, "book_id": 3},
+    {"id": 6, "school_id": 2, "book_id": 4}
+  ],
+  "lessons": [
+    {"book_id": 1, "book": "Demo Science 5", "chapters": [
+      {"id": 1, "number": 1, "title": "Living things and their homes", "objectives": "Understand habitats.", "summary": "Plants and animals live where they find food and shelter."},
+      {"id": 2, "number": 2, "title": "Plants make their own food", "objectives": "Understand photosynthesis simply.", "summary": "Leaves use sunlight, water and air to make food."},
+      {"id": 3, "number": 3, "title": "Water, air and weather", "objectives": "Describe the water cycle.", "summary": "Water evaporates, condenses and falls as rain."},
+      {"id": 4, "number": 4, "title": "Simple machines", "objectives": "Name simple machines.", "summary": "Levers, pulleys and wheels make work easier."}
+    ]},
+    {"book_id": 2, "book": "Demo Mathematics 5", "chapters": [
+      {"id": 5, "number": 1, "title": "Numbers to one lakh", "objectives": "Read and write large numbers.", "summary": "Place value up to one lakh."},
+      {"id": 6, "number": 2, "title": "Fractions", "objectives": "Add simple fractions.", "summary": "Parts of a whole with the same denominator."},
+      {"id": 7, "number": 3, "title": "Measurement", "objectives": "Convert metres and centimetres.", "summary": "Length, mass and capacity in daily life."}
+    ]},
+    {"book_id": 3, "book": "Reading Circle 2", "chapters": []},
+    {"book_id": 4, "book": "Nargis - Urdu ka Guldasta", "chapters": []}
+  ],
+  "lesson_notes": "All 7 lessons: archived_at null, updated_at 2026-12-27 16:32:26+00:00. No videos or PDFs were attached to any lesson (library.LessonVideo and library.LessonPdf were empty).",
+  "quizzes": [
+    {
+      "id": 1, "lesson_id": 1, "lesson": "Living things and their homes", "title": "Habitat check", "pass_percent": 60,
+      "questions": [
+        {"id": 1, "order": 1, "text": "Where does a fish live?", "options": [
+          {"id": 1, "order": 1, "text": "In water", "is_correct": true},
+          {"id": 2, "order": 2, "text": "In a nest", "is_correct": false},
+          {"id": 3, "order": 3, "text": "In a burrow", "is_correct": false}
+        ]},
+        {"id": 2, "order": 2, "text": "Which of these needs sunlight to make food?", "options": [
+          {"id": 4, "order": 1, "text": "A plant", "is_correct": true},
+          {"id": 5, "order": 2, "text": "A stone", "is_correct": false},
+          {"id": 6, "order": 3, "text": "A chair", "is_correct": false}
+        ]}
+      ]
+    }
+  ],
+  "other_related_data": "No payments, lesson approvals, quiz attempts, teachers, students or teaching assignments existed for Commander school.",
+  "restore_steps": "Create the new demo/school account, set school name/code/city/WhatsApp/plan/status/trial dates as above, assign shared books Demo Science 5 and Demo Mathematics 5, recreate owned books Reading Circle 2 (Class 2 English) and Nargis - Urdu ka Guldasta (Class 4 Urdu), recreate lessons/objectives/summaries in order, and recreate the Habitat check quiz with its questions, options and correct answers."
+}
