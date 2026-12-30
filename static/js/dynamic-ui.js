@@ -31,3 +31,6 @@ d.getElementById('dyn-top').onclick=function(){scrollTo({top:0,behavior:'smooth'
 /* live badge on hero */
 var eye=d.querySelector('.eyebrow');if(eye&&!eye.querySelector('.dyn-badge')){var bd=d.createElement('span');bd.className='dyn-badge';bd.textContent='NEW DYNAMIC UI';eye.appendChild(bd);}
 })();
+
+/* ReadfordEdu logo 3 - favicon and gold book mark */
+(function(){var s="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23201C16'/%3E%3Cpath d='M32 18C28 14 20 12 10 13v34c10-1 18 1 22 5 4-4 12-6 22-5V13c-10-1-18 1-22 5Z' fill='none' stroke='%23C69A3E' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M32 18v34' stroke='%23C69A3E' stroke-width='4'/%3E%3C/svg%3E";var l=document.querySelector('link[rel~="icon"]')||document.createElement('link');l.rel='icon';l.type='image/svg+xml';l.href=s;document.head.appendChild(l);var book='<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#C69A3E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 18C28 14 20 12 10 13v34c10-1 18 1 22 5 4-4 12-6 22-5V13c-10-1-18 1-22 5Z"/><path d="M32 18v34"/><path d="M17 22c4 0 7 1 10 3M17 30c4 0 7 1 10 3M37 25c3-2 6-3 10-3M37 33c3-2 6-3 10-3" stroke-width="3"/></svg>';document.querySelectorAll('.logo-mark').forEach(function(m){m.innerHTML=book;});})();
